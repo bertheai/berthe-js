@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Berthe in the browser</title>
+    <style>
+      body { font: 16px/1.5 system-ui, sans-serif; max-width: 40rem; margin: 2rem auto; padding: 0 1rem; }
+      textarea, button, select { font: inherit; }
+      textarea { width: 100%; min-height: 4rem; }
+      output { display: block; white-space: pre-wrap; margin-top: 1rem; padding: 1rem; border-radius: 8px; background: #f3f1ec; }
+    </style>
+  </head>
+  <body>
+    <h1>Berthe in the browser</h1>
+    <p>
+      Runs in <strong>preview mode</strong>: no key, no network. In production, never ship a key to
+      the browser: call your own server route instead (see <code>nextjs-route.ts</code>), e.g.
+      <code>fetch("/api/chat", …)</code>.
+    </p>
+    <form id="form">
+      <label for="prompt">Message</label>
+      <textarea id="prompt">Mbote! Yo nani?</textarea>
+      <select id="lang" aria-label="Language">
+        <option value="ln">Lingala</option>
+        <option value="sw">Swahili</option>
+        <option value="kg">Kikongo</option>
+        <option value="lu">Tshiluba</option>
+        <option value="fr">Français</option>
+        <option value="en">English</option>
+      </select>
+      <button type="submit">Send</button>
+    </form>
+    <output id="out"></output>
+
+    <script type="module">
+      // Build first (npm run build), then serve the repo root, e.g. `npx serve .`,
+      // and open /examples/browser-fetch.html.
+      import { Berthe } from "../dist/index.js";
+
+      const client = new Berthe({ mode: "preview" });
+      const out = document.getElementById("out");
+
+      document.getElementById("form").addEventListener("submit", async (event) => {
+        event.preventDefault();
+        out.textContent = "";
+        const stream = await client.chat({
+          messages: [{ role: "user", content: document.getElementById("prompt").value }],
+          lang: document.getElementById("lang").value,
+          stream: true,
+        });
+        for await (const chunk of stream) out.textContent += chunk.delta;
+      });
+    </script>
+  </body>
+</html>
